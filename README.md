@@ -50,7 +50,6 @@
 I love to dogfood what I built. Passionate to build products that can help people.
 
 <!--START_SECTION:products-->
-
 ### 💻 App Products
 
 - [tailwind-color-filter-generator](https://github.com/ImBIOS/tailwind-color-filter-generator), Generate custom css and tailwind filter property to achieve any target color 🎨
@@ -83,7 +82,6 @@ I love to dogfood what I built. Passionate to build products that can help peopl
 - [storegg](https://github.com/ImBIOS/storegg), a complex project in the form of a website top up game “STORE GG”
 
 [More inactive or small projects...](https://github.com/ImBIOS?tab=repositories&q=&type=public&language=&sort=stargazers)
-
 <!--END_SECTION:products-->
 
 If you'd like to discuss any sort of opportunity, feel free to [✉️ contact me](mailto:hi@imbios.dev). Or ask me anything at [Discussion](https://github.com/ImBIOS/ImBIOS/discussions/new/choose).
