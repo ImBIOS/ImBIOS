@@ -101,9 +101,7 @@ const main = () => {
   const formatted = formatPosts(sorted);
 
   const readme = readFileSync("README.md", "utf8");
-  if (!hasNewPosts(readme, formatted)) {
-    throw new Error("No new blog posts");
-  }
+  if (!hasNewPosts(readme, formatted)) return;
   const updatedReadme = updateReadme(readme, formatted);
   writeFileSync("README.md", updatedReadme);
   console.log("Updated README.md with blog posts");

@@ -5,7 +5,9 @@ interface GitHubRepo {
   name: string;
   description: string | null;
   html_url: string;
-  homepage: string | null;
+  private: boolean;
+  owner: { login: string };
+  pushed_at: string | null;
   stargazers_count: number;
   topics: string[];
   fork: boolean;
@@ -15,7 +17,8 @@ interface GitHubRepo {
 interface Product {
   name: string;
   description: string;
-  url: string;
+  url: string | null;
+  pushedAt: number;
   stars: number;
   category: "app" | "tool";
 }
@@ -24,23 +27,8 @@ const PRODUCTS_REGEX =
   /(?<=<!--START_SECTION:products-->\n)[\s\S]*(?=\n<!--END_SECTION:products-->)/;
 
 const GITHUB_USERNAME = "ImBIOS";
-const GITHUB_API_URL = `https://api.github.com/users/${GITHUB_USERNAME}/repos?per_page=100&sort=updated&type=owner`;
-
-// Topics that indicate a repo is a product (not just a project/website)
-const APP_TOPICS = ["app", "application", "web-app", "mobile-app", "pwa"];
-const TOOL_TOPICS = [
-  "tool",
-  "cli",
-  "github-action",
-  "library",
-  "sdk",
-  "codemod",
-  "docker",
-  "template",
-  "plugin",
-  "utility",
-  "bot",
-];
+const GITHUB_API_URL =
+  "https://api.github.com/user/repos?affiliation=owner&per_page=100&sort=full_name";
 
 // Repos to exclude from the products list
 const EXCLUDED_REPOS = new Set([
@@ -58,52 +46,68 @@ const categorizeRepo = (repo: GitHubRepo): Product["category"] | null => {
 
   const topics = repo.topics.map((t) => t.toLowerCase());
 
-  if (topics.some((t) => APP_TOPICS.includes(t))) return "app";
-  if (topics.some((t) => TOOL_TOPICS.includes(t))) return "tool";
-
-  // Heuristic: repos with a homepage are likely products
-  if (repo.homepage && repo.stargazers_count >= 1) return "tool";
-
+  // These topics opt repositories into publication on the public profile.
+  if (topics.includes("app")) return "app";
+  if (topics.includes("tool") || (!repo.private && topics.includes("cli"))) return "tool";
   return null;
 };
 
-export const fetchProducts = async (): Promise<Product[]> => {
-  try {
-    const response = await fetch(GITHUB_API_URL, {
+export const fetchProducts = async (token = process.env.GH_TOKEN): Promise<Product[]> => {
+  if (!token) throw new Error("GH_TOKEN is required to read product repository metadata");
+
+  const products: Product[] = [];
+  let foundOwner = false;
+  let hasNextPage = true;
+  for (let page = 1; hasNextPage; page++) {
+    const response = await fetch(`${GITHUB_API_URL}&page=${page}`, {
       headers: {
-        Accept: "application/vnd.github.v3+json",
-        "User-Agent": "ImBIOS-profile-bot",
+        Accept: "application/vnd.github+json",
+        Authorization: `Bearer ${token}`,
+        "X-GitHub-Api-Version": "2022-11-28",
       },
     });
 
-    if (!response.ok) {
-      throw new Error(`GitHub API error: ${response.status}`);
-    }
+    if (!response.ok) throw new Error(`GitHub API error: ${response.status}`);
+    hasNextPage = response.headers.get("link")?.includes('rel="next"') ?? false;
 
     const repos = (await response.json()) as GitHubRepo[];
-
-    const products: Product[] = [];
     for (const repo of repos) {
+      if (repo.owner.login.toLowerCase() !== GITHUB_USERNAME.toLowerCase()) continue;
+      foundOwner = true;
       const category = categorizeRepo(repo);
       if (!category) continue;
 
+      const description = repo.description ?? "";
+      const descriptionUrl = repo.private
+        ? description.match(/https?:\/\/[^\s<>"'()]+/i)?.[0].replace(/[.,;!?]+$/, "")
+        : undefined;
+
       products.push({
         name: repo.name,
-        description: repo.description ?? "",
-        url: repo.homepage || repo.html_url,
+        description: descriptionUrl ? description.replace(descriptionUrl, "").trim() : description,
+        url: repo.private ? (descriptionUrl ?? null) : repo.html_url,
         stars: repo.stargazers_count,
+        pushedAt: repo.pushed_at ? Date.parse(repo.pushed_at) : 0,
         category,
       });
     }
-
-    // Sort by stars descending, then by name
-    products.sort((a, b) => b.stars - a.stars || a.name.localeCompare(b.name));
-
-    return products;
-  } catch (error) {
-    console.error("Failed to fetch products:", error);
-    return [];
   }
+
+  if (!foundOwner)
+    throw new Error(`GH_TOKEN did not return repositories owned by ${GITHUB_USERNAME}`);
+
+  return products.sort(
+    (a, b) => b.stars - a.stars || b.pushedAt - a.pushedAt || a.name.localeCompare(b.name),
+  );
+};
+
+const formatProduct = ({ name, url, description }: Product): string => {
+  const title = url ? `[${name}](${url})` : name;
+  const text = description
+    .replace(/\s+/g, " ")
+    .replace(/[\\`*_[\]<>]/g, "\\$&")
+    .trim();
+  return text ? `- ${title}, ${text}` : `- ${title}`;
 };
 
 export const formatProducts = (products: Product[]): string => {
@@ -115,18 +119,14 @@ export const formatProducts = (products: Product[]): string => {
   if (apps.length > 0) {
     lines.push("### 💻 App Products");
     lines.push("");
-    for (const app of apps) {
-      lines.push(`- [${app.name}](${app.url}), ${app.description}`);
-    }
+    lines.push(...apps.map(formatProduct));
     lines.push("");
   }
 
   if (tools.length > 0) {
     lines.push("### 🛠️ Tool Products");
     lines.push("");
-    for (const tool of tools) {
-      lines.push(`- [${tool.name}](${tool.url}), ${tool.description}`);
-    }
+    lines.push(...tools.map(formatProduct));
     lines.push("");
   }
 
@@ -138,11 +138,11 @@ export const formatProducts = (products: Product[]): string => {
 };
 
 export const hasNewProducts = (readme: string, formatted: string): boolean => {
-  return !readme.includes(formatted);
+  return readme.match(PRODUCTS_REGEX)?.[0] !== formatted;
 };
 
 export const updateReadme = (readme: string, formatted: string): string => {
-  return readme.replace(PRODUCTS_REGEX, formatted);
+  return readme.replace(PRODUCTS_REGEX, () => formatted);
 };
 
 const main = async () => {
@@ -150,14 +150,13 @@ const main = async () => {
   const formatted = formatProducts(products);
 
   const readme = readFileSync("README.md", "utf8");
-  if (!hasNewProducts(readme, formatted)) {
-    throw new Error("No new products");
-  }
+  if (!PRODUCTS_REGEX.test(readme)) throw new Error("README product section markers are missing");
+  if (!hasNewProducts(readme, formatted)) return;
   const updatedReadme = updateReadme(readme, formatted);
   writeFileSync("README.md", updatedReadme);
   console.log("Updated README.md with products");
 };
 
 if (fileURLToPath(import.meta.url) === process.argv[1]) {
-  main();
+  await main();
 }

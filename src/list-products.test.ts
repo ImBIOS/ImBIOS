@@ -1,250 +1,111 @@
-import { beforeEach, describe, expect, mock, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 import { fetchProducts, formatProducts, hasNewProducts, updateReadme } from "./list-products";
 
-// Mock global fetch
-const mockFetch = mock(() =>
-  Promise.resolve({
-    ok: true,
-    json: () => Promise.resolve([]),
-  } as Response),
-);
+const mockFetch = mock<typeof fetch>();
+const originalFetch = globalThis.fetch;
+const token = "test-token";
 
-globalThis.fetch = mockFetch as unknown as typeof fetch;
+const repo = (name: string, fields = {}) => ({
+  name,
+  owner: { login: "ImBIOS" },
+  description: "A useful product",
+  html_url: `https://github.com/ImBIOS/${name}`,
+  homepage: "https://product.example",
+  private: false,
+  pushed_at: "2026-01-01T00:00:00Z",
+  stargazers_count: 5,
+  topics: ["tool"],
+  fork: false,
+  archived: false,
+  ...fields,
+});
 
 describe("fetchProducts", () => {
   beforeEach(() => {
-    mockFetch.mockClear();
+    mockFetch.mockReset();
+    globalThis.fetch = Object.assign(mockFetch, { preconnect: originalFetch.preconnect });
   });
 
-  test("should fetch repos from GitHub API", async () => {
-    mockFetch.mockResolvedValue({
-      ok: true,
-      json: () =>
-        Promise.resolve([
-          {
-            name: "my-tool",
-            description: "A useful tool",
-            html_url: "https://github.com/ImBIOS/my-tool",
-            homepage: "https://my-tool.dev",
-            stargazers_count: 10,
-            topics: ["tool"],
-            fork: false,
-            archived: false,
-          },
-        ]),
-    } as Response);
-
-    const products = await fetchProducts();
-
-    expect(products.length).toBe(1);
-    expect(products[0]!.name).toBe("my-tool");
-    expect(products[0]!.category).toBe("tool");
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
   });
 
-  test("should exclude forked repos", async () => {
-    mockFetch.mockResolvedValue({
-      ok: true,
-      json: () =>
-        Promise.resolve([
-          {
-            name: "forked-repo",
-            description: "A fork",
-            html_url: "https://github.com/ImBIOS/forked-repo",
-            homepage: null,
-            stargazers_count: 5,
-            topics: ["tool"],
-            fork: true,
-            archived: false,
-          },
-        ]),
-    } as Response);
+  test("uses explicit product topics and excludes unrelated repos", async () => {
+    mockFetch.mockResolvedValue(
+      Response.json([
+        repo("my-app", { topics: ["app", "tool"] }),
+        repo("my-tool"),
+        repo("cli-only", { topics: ["cli"] }),
+        repo("homepage-only", { topics: [] }),
+        repo("private-cli", { private: true, topics: ["cli"] }),
+        repo("forked-tool", { fork: true }),
+        repo("archived-tool", { archived: true }),
+        repo("ImBIOS"),
+        repo("other-owner", { owner: { login: "someone-else" } }),
+      ]),
+    );
 
-    const products = await fetchProducts();
-
-    expect(products.length).toBe(0);
+    const products = await fetchProducts(token);
+    expect(products.map(({ name, category }) => [name, category])).toEqual([
+      ["cli-only", "tool"],
+      ["my-app", "app"],
+      ["my-tool", "tool"],
+    ]);
   });
 
-  test("should exclude archived repos", async () => {
-    mockFetch.mockResolvedValue({
-      ok: true,
-      json: () =>
-        Promise.resolve([
-          {
-            name: "old-repo",
-            description: "An old repo",
-            html_url: "https://github.com/ImBIOS/old-repo",
-            homepage: null,
-            stargazers_count: 5,
-            topics: ["tool"],
-            fork: false,
-            archived: true,
-          },
-        ]),
-    } as Response);
+  test("uses the repo URL for public products and only a description URL for private products", async () => {
+    mockFetch.mockResolvedValue(
+      Response.json([
+        repo("public-tool"),
+        repo("private-app", {
+          private: true,
+          topics: ["app"],
+          description: "An app. https://app.example/path.",
+        }),
+        repo("private-tool", { private: true, description: null }),
+      ]),
+    );
 
-    const products = await fetchProducts();
-
-    expect(products.length).toBe(0);
+    const products = await fetchProducts(token);
+    expect(products.map(({ name, url }) => [name, url])).toEqual([
+      ["private-app", "https://app.example/path"],
+      ["private-tool", null],
+      ["public-tool", "https://github.com/ImBIOS/public-tool"],
+    ]);
+    expect(formatProducts(products)).toContain("- private-tool\n");
   });
 
-  test("should exclude repos in EXCLUDED_REPOS", async () => {
-    mockFetch.mockResolvedValue({
-      ok: true,
-      json: () =>
-        Promise.resolve([
-          {
-            name: "ImBIOS",
-            description: "Profile README",
-            html_url: "https://github.com/ImBIOS/ImBIOS",
-            homepage: null,
-            stargazers_count: 5,
-            topics: [],
-            fork: false,
-            archived: false,
-          },
-          {
-            name: "environment",
-            description: "Dotfiles",
-            html_url: "https://github.com/ImBIOS/environment",
-            homepage: null,
-            stargazers_count: 5,
-            topics: [],
-            fork: false,
-            archived: false,
-          },
-        ]),
-    } as Response);
+  test("fetches every page and sorts by stars, push date, and name", async () => {
+    mockFetch
+      .mockResolvedValueOnce(
+        Response.json([repo("z-older"), repo("starred", { stargazers_count: 100 })], {
+          headers: { Link: '<https://api.github.com/user/repos?page=2>; rel="next"' },
+        }),
+      )
+      .mockResolvedValueOnce(
+        Response.json([repo("a-older"), repo("recent", { pushed_at: "2026-02-01T00:00:00Z" })]),
+      );
 
-    const products = await fetchProducts();
+    const products = await fetchProducts(token);
 
-    expect(products.length).toBe(0);
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+    expect(mockFetch.mock.calls[1]?.[0]).toContain("&page=2");
+    expect(mockFetch.mock.calls[0]?.[1]?.headers).toMatchObject({
+      Authorization: `Bearer ${token}`,
+    });
+    expect(products.map(({ name }) => name)).toEqual(["starred", "recent", "a-older", "z-older"]);
   });
 
-  test("should categorize repos by topics", async () => {
-    mockFetch.mockResolvedValue({
-      ok: true,
-      json: () =>
-        Promise.resolve([
-          {
-            name: "my-app",
-            description: "An app",
-            html_url: "https://github.com/ImBIOS/my-app",
-            homepage: null,
-            stargazers_count: 5,
-            topics: ["app"],
-            fork: false,
-            archived: false,
-          },
-          {
-            name: "my-cli",
-            description: "A CLI tool",
-            html_url: "https://github.com/ImBIOS/my-cli",
-            homepage: null,
-            stargazers_count: 3,
-            topics: ["cli"],
-            fork: false,
-            archived: false,
-          },
-        ]),
-    } as Response);
+  test("fails when any page fails instead of returning incomplete products", async () => {
+    mockFetch
+      .mockResolvedValueOnce(
+        Response.json([repo("my-tool")], {
+          headers: { Link: '<https://api.github.com/user/repos?page=2>; rel="next"' },
+        }),
+      )
+      .mockResolvedValueOnce(new Response(null, { status: 500 }));
 
-    const products = await fetchProducts();
-
-    expect(products.length).toBe(2);
-    expect(products[0]!.category).toBe("app");
-    expect(products[1]!.category).toBe("tool");
-  });
-
-  test("should sort products by stars descending", async () => {
-    mockFetch.mockResolvedValue({
-      ok: true,
-      json: () =>
-        Promise.resolve([
-          {
-            name: "low-stars",
-            description: "Low",
-            html_url: "https://github.com/ImBIOS/low-stars",
-            homepage: null,
-            stargazers_count: 1,
-            topics: ["tool"],
-            fork: false,
-            archived: false,
-          },
-          {
-            name: "high-stars",
-            description: "High",
-            html_url: "https://github.com/ImBIOS/high-stars",
-            homepage: null,
-            stargazers_count: 100,
-            topics: ["tool"],
-            fork: false,
-            archived: false,
-          },
-        ]),
-    } as Response);
-
-    const products = await fetchProducts();
-
-    expect(products[0]!.name).toBe("high-stars");
-    expect(products[1]!.name).toBe("low-stars");
-  });
-
-  test("should use homepage URL when available", async () => {
-    mockFetch.mockResolvedValue({
-      ok: true,
-      json: () =>
-        Promise.resolve([
-          {
-            name: "my-tool",
-            description: "A tool",
-            html_url: "https://github.com/ImBIOS/my-tool",
-            homepage: "https://my-tool.dev",
-            stargazers_count: 5,
-            topics: ["tool"],
-            fork: false,
-            archived: false,
-          },
-        ]),
-    } as Response);
-
-    const products = await fetchProducts();
-
-    expect(products[0]!.url).toBe("https://my-tool.dev");
-  });
-
-  test("should fall back to html_url when no homepage", async () => {
-    mockFetch.mockResolvedValue({
-      ok: true,
-      json: () =>
-        Promise.resolve([
-          {
-            name: "my-tool",
-            description: "A tool",
-            html_url: "https://github.com/ImBIOS/my-tool",
-            homepage: null,
-            stargazers_count: 5,
-            topics: ["tool"],
-            fork: false,
-            archived: false,
-          },
-        ]),
-    } as Response);
-
-    const products = await fetchProducts();
-
-    expect(products[0]!.url).toBe("https://github.com/ImBIOS/my-tool");
-  });
-
-  test("should handle API errors gracefully", async () => {
-    mockFetch.mockResolvedValue({
-      ok: false,
-      status: 500,
-      json: () => Promise.resolve([]),
-    } as Response);
-
-    const products = await fetchProducts();
-
-    expect(products).toEqual([]);
+    await expect(fetchProducts(token)).rejects.toThrow("GitHub API error: 500");
   });
 });
 
@@ -255,6 +116,7 @@ describe("formatProducts", () => {
         name: "my-app",
         description: "An application",
         url: "https://my-app.dev",
+        pushedAt: 0,
         stars: 10,
         category: "app" as const,
       },
@@ -262,6 +124,7 @@ describe("formatProducts", () => {
         name: "my-tool",
         description: "A CLI tool",
         url: "https://github.com/ImBIOS/my-tool",
+        pushedAt: 0,
         stars: 5,
         category: "tool" as const,
       },
@@ -282,6 +145,7 @@ describe("formatProducts", () => {
         name: "my-app",
         description: "An application",
         url: "https://my-app.dev",
+        pushedAt: 0,
         stars: 10,
         category: "app" as const,
       },
@@ -311,7 +175,8 @@ describe("hasNewProducts", () => {
   });
 
   test("should return false when README already contains products", () => {
-    const readme = "# My README\n### 💻 App Products";
+    const readme =
+      "# My README\n<!--START_SECTION:products-->\n### 💻 App Products\n<!--END_SECTION:products-->";
     const formatted = "### 💻 App Products";
 
     const result = hasNewProducts(readme, formatted);
@@ -325,10 +190,10 @@ describe("updateReadme", () => {
     const readme =
       "# My README\n<!--START_SECTION:products-->\nold products\n<!--END_SECTION:products-->\nMore content";
 
-    const formatted = "### 💻 App Products\n\n- [new-app](url)";
+    const formatted = "### 💻 App Products\n\n- [new-app](url), Costs $&";
     const result = updateReadme(readme, formatted);
 
-    expect(result).toContain("### 💻 App Products");
+    expect(result).toContain(formatted);
     expect(result).not.toContain("old products");
   });
 });

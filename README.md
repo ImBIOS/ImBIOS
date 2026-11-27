@@ -38,6 +38,7 @@
 ## 📝 Recommended Blog Posts
 
 <!--START_SECTION:blog-posts-->
+
 - 2026-06-18 [relay-patch: keep your fork in sync with upstream, AI-merges the diffs](https://blog.imbios.dev/blog/en/relay-patch-keep-your-fork-in-sync-with-upstream?utm_source=GitHubProfile)
 - 2025-09-03 [From Zero to Security Contributor: Building a CVE-2020-0610 BlueGate Detection Lab](https://blog.imbios.dev/blog/en/from-zero-to-security-contributor-building-a-cve-2020-0610-bluegate-detection-lab?utm_source=GitHubProfile)
 - 2025-01-15 [My LeetCode 41 Obsession: A Deep Dive into the First Missing Positive Puzzle](https://blog.imbios.dev/blog/en/leetcode-41?utm_source=GitHubProfile)
@@ -50,29 +51,40 @@
 I love to dogfood what I built. Passionate to build products that can help people.
 
 <!--START_SECTION:products-->
+
 ### 💻 App Products
 
-- [tailwind-color-filter-generator](https://tailwind-color-filter-generator.imbios.dev/), Generate custom css and tailwind filter property to achieve any target color 🎨
+- [tailwind-color-filter-generator](https://github.com/ImBIOS/tailwind-color-filter-generator), Generate custom css and tailwind filter property to achieve any target color 🎨
+- [gitmemoji](https://github.com/ImBIOS/gitmemoji), An app to learn gitmoji emojis
+- [cardus-app](https://github.com/ImBIOS/cardus-app), Trusted Web Activity for the CardusApp project. A webapp that allows you to create and manage your own personal warehouse/storage/carton.
+- [sidekick](https://sidekick.imbios.dev), Every agent needs a sidekick to hold the phone — remote Xcode + cloud iOS/Android/TV for coding agents (CLI/skill/MCP, self-hostable).
+- idn-votes-vote
 
 ### 🛠️ Tool Products
 
-- [bun-node](https://hub.docker.com/r/imbios/bun-node), Pre-configured Bun and Node.js Docker Images for Seamless, Optimized Development and Deployment.
-- [lab-snake-reverse](https://imbios.github.io/lab-snake-reverse/), Run for your life! A reverse take on the classic Snake game where YOU are the apple and the AI snake is hunting you. Built with vanilla JS & A* Pathfinding.
+- [bun-node](https://github.com/ImBIOS/bun-node), Pre-configured Bun and Node.js Docker Images for Seamless, Optimized Development and Deployment.
+- [lab-snake-reverse](https://github.com/ImBIOS/lab-snake-reverse), Run for your life! A reverse take on the classic Snake game where YOU are the apple and the AI snake is hunting you. Built with vanilla JS & A\* Pathfinding.
 - [RNWidget](https://github.com/ImBIOS/RNWidget), Widgets using Expo and React Native for cross-platform mobile applications targeting Android and iOS.
-- [i18n-num-in-words](https://i18n-num-in-words-website.vercel.app), Number utility to convert number to words in any language.
-- [GAS-CertificateCreationAndEmail](https://docs.google.com/presentation/d/1p_UbJUK2OWdeYtZA5dcaGwPRHlPzo9hQ18RnDCYk364/edit?usp=sharing), Automated Certificate Generator & Email Sender with Google Apps Script
+- [i18n-num-in-words](https://github.com/ImBIOS/i18n-num-in-words), Number utility to convert number to words in any language.
 - [relay](https://github.com/ImBIOS/relay), Universal AI API proxy — hot-switch between any LLM provider (GitHub Copilot, OpenAI, Anthropic, Z.AI, MiniMax, DeepSeek, Groq, Ollama, and more) from any AI coding agent (Claude Code, ForgeCode, OpenAI Codex CLI, OpenCode, Cline, Aider, Continue)
+- [GAS-CertificateCreationAndEmail](https://github.com/ImBIOS/GAS-CertificateCreationAndEmail), Automated Certificate Generator & Email Sender with Google Apps Script
 - [monorepo-benchmarks](https://github.com/ImBIOS/monorepo-benchmarks), Benchmarking the experience of using monorepo tools - Bazel, Gradle, Lage, Lerna, Nx, Pants, Rush, Turborepo
 - [thiqah-ops](https://github.com/ImBIOS/thiqah-ops), AI SysAdmin Trust Benchmark - Comprehensive testing suite for evaluating LLM competence in system administration. Real-world scenarios covering setup, security, networking, monitoring, and troubleshooting.
-- [lorust](https://crates.io/crates/lorust), Modern Rust utility library delivering modularity, performance & extras; or simply Rust version of Lodash
 - [belifoa](https://github.com/ImBIOS/belifoa), ⚡ High-performance, compact Linear client & MCP server for AI agents. Reduces prompt context payload by 70–80% with persistent auth, CLI, skills & git hooks.
+- [NeStA-Picker](https://github.com/ImBIOS/NeStA-Picker), Pick your next Steam achievement fast (CLI) for Completionists
+- [lorust](https://github.com/ImBIOS/lorust), Modern Rust utility library delivering modularity, performance & extras; or simply Rust version of Lodash
 - [wordpress-server-benchmark](https://github.com/ImBIOS/wordpress-server-benchmark), The definitive WordPress Web Server Benchmark Suite. Compare OpenLiteSpeed vs Nginx vs Caddy vs Apache in Docker.
-- [mattermost-enterprise-arm](https://github.com/ImBIOS/mattermost-enterprise-arm), Deploy Mattermost Enterprise on Raspberry Pi and ARM servers with Docker. Optimized builds for ARM64/ARMv7 with automated CI/CD.
-- [sidekick](https://sidekick.imbios.dev), Every agent needs a sidekick to hold the phone — remote Xcode + cloud iOS/Android/TV for coding agents (CLI/skill/MCP, self-hostable)
-- [storegg](https://storegg-imbios.vercel.app/), a complex project in the form of a website top up game “STORE GG”
+- [migrate-catalog](https://github.com/ImBIOS/migrate-catalog), CLI tool for automating the migration of dependency versions from a centralized catalog in your pnpm-workspace.yaml file to all package.json files in a monorepo.
+- [next-to-ts](https://github.com/ImBIOS/next-to-ts), Codemod to help you migrate your Next.js project to typescript in seconds
+- [prisma-armv7-builds](https://github.com/ImBIOS/prisma-armv7-builds), This repository contains precompiled prisma-engines for armv7.
 - [waka-readme-stats](https://github.com/ImBIOS/waka-readme-stats), GitHub Action that dynamically updates your README with live WakaTime metrics and coding activity stats to showcase your coding journey
+- [mattermost-enterprise-arm](https://github.com/ImBIOS/mattermost-enterprise-arm), Deploy Mattermost Enterprise on Raspberry Pi and ARM servers with Docker. Optimized builds for ARM64/ARMv7 with automated CI/CD.
+- [react-component-count](https://github.com/ImBIOS/react-component-count), ⚡ Lightning-fast, memory-efficient CLI tool to count and analyze React components in any project. Optimized for performance with O(f/p×s) time complexity.
+- [blogger-to-md](https://github.com/ImBIOS/blogger-to-md), Convert Blogger & WordPress backup blog posts to markdown documents
+- [storegg](https://github.com/ImBIOS/storegg), a complex project in the form of a website top up game “STORE GG”
 
 [More inactive or small projects...](https://github.com/ImBIOS?tab=repositories&q=&type=public&language=&sort=stargazers)
+
 <!--END_SECTION:products-->
 
 If you'd like to discuss any sort of opportunity, feel free to [✉️ contact me](mailto:hi@imbios.dev). Or ask me anything at [Discussion](https://github.com/ImBIOS/ImBIOS/discussions/new/choose).
@@ -350,83 +362,82 @@ RoBNJbQajOS7WbteuSUkSR2aJQ==
 <summary>See my coding stats detail</summary>
 
 <!--START_SECTION:CodingStats-->
+
 ![Code Time](http://img.shields.io/badge/Code%20Time-2%2C894%20hrs%2026%20mins-blue)
 
 ![Profile Views](http://img.shields.io/badge/Profile%20Views-4-blue)
 
-**🐱 My GitHub Data** 
+**🐱 My GitHub Data**
 
-> 📦 1.6 MB Used in GitHub's Storage 
- > 
+> 📦 1.6 MB Used in GitHub's Storage
+>
 > 🏆 1,245 Contributions in the Year 2026
- > 
+>
 > 💼 Opted to Hire
- > 
-> 📜 473 Public Repositories 
- > 
-> 🔑 167 Private Repositories 
- > 
-**I'm an Early 🐤** 
+>
+> 📜 473 Public Repositories
+>
+> 🔑 167 Private Repositories
+>
+> **I'm an Early 🐤**
 
 ```text
-🌞 Morning                11942 commits       ███████░░░░░░░░░░░░░░░░░░   29.22 % 
-🌆 Daytime                10660 commits       ███████░░░░░░░░░░░░░░░░░░   26.08 % 
-🌃 Evening                4235 commits        ███░░░░░░░░░░░░░░░░░░░░░░   10.36 % 
-🌙 Night                  14038 commits       █████████░░░░░░░░░░░░░░░░   34.34 % 
+🌞 Morning                11942 commits       ███████░░░░░░░░░░░░░░░░░░   29.22 %
+🌆 Daytime                10660 commits       ███████░░░░░░░░░░░░░░░░░░   26.08 %
+🌃 Evening                4235 commits        ███░░░░░░░░░░░░░░░░░░░░░░   10.36 %
+🌙 Night                  14038 commits       █████████░░░░░░░░░░░░░░░░   34.34 %
 ```
-📅 **I'm Most Productive on Wednesday** 
+
+📅 **I'm Most Productive on Wednesday**
 
 ```text
-Monday                   2178 commits        █░░░░░░░░░░░░░░░░░░░░░░░░   05.33 % 
-Tuesday                  3377 commits        ██░░░░░░░░░░░░░░░░░░░░░░░   08.26 % 
-Wednesday                19750 commits       ████████████░░░░░░░░░░░░░   48.32 % 
-Thursday                 2382 commits        █░░░░░░░░░░░░░░░░░░░░░░░░   05.83 % 
-Friday                   8864 commits        █████░░░░░░░░░░░░░░░░░░░░   21.69 % 
-Saturday                 2524 commits        ██░░░░░░░░░░░░░░░░░░░░░░░   06.17 % 
-Sunday                   1800 commits        █░░░░░░░░░░░░░░░░░░░░░░░░   04.40 % 
+Monday                   2178 commits        █░░░░░░░░░░░░░░░░░░░░░░░░   05.33 %
+Tuesday                  3377 commits        ██░░░░░░░░░░░░░░░░░░░░░░░   08.26 %
+Wednesday                19750 commits       ████████████░░░░░░░░░░░░░   48.32 %
+Thursday                 2382 commits        █░░░░░░░░░░░░░░░░░░░░░░░░   05.83 %
+Friday                   8864 commits        █████░░░░░░░░░░░░░░░░░░░░   21.69 %
+Saturday                 2524 commits        ██░░░░░░░░░░░░░░░░░░░░░░░   06.17 %
+Sunday                   1800 commits        █░░░░░░░░░░░░░░░░░░░░░░░░   04.40 %
 ```
 
-
-📊 **This Week I Spent My Time On** 
+📊 **This Week I Spent My Time On**
 
 ```text
 🕑︎ Time Zone: Asia/Jakarta
 
-💬 Programming Languages: 
-Markdown                 2 hrs 21 mins       █████░░░░░░░░░░░░░░░░░░░░   21.57 % 
-TypeScript               2 hrs 8 mins        █████░░░░░░░░░░░░░░░░░░░░   19.50 % 
-JSON                     1 hr 34 mins        ████░░░░░░░░░░░░░░░░░░░░░   14.36 % 
-PHP                      1 hr 15 mins        ███░░░░░░░░░░░░░░░░░░░░░░   11.47 % 
-CSS                      1 hr 9 mins         ███░░░░░░░░░░░░░░░░░░░░░░   10.50 % 
+💬 Programming Languages:
+Markdown                 2 hrs 21 mins       █████░░░░░░░░░░░░░░░░░░░░   21.57 %
+TypeScript               2 hrs 8 mins        █████░░░░░░░░░░░░░░░░░░░░   19.50 %
+JSON                     1 hr 34 mins        ████░░░░░░░░░░░░░░░░░░░░░   14.36 %
+PHP                      1 hr 15 mins        ███░░░░░░░░░░░░░░░░░░░░░░   11.47 %
+CSS                      1 hr 9 mins         ███░░░░░░░░░░░░░░░░░░░░░░   10.50 %
 
-🔥 Editors: 
-Zed                      6 hrs 34 mins       ███████████████░░░░░░░░░░   59.94 % 
-Opencode Cli             2 hrs 37 mins       ██████░░░░░░░░░░░░░░░░░░░   24.01 % 
-OpenCode                 1 hr 42 mins        ████░░░░░░░░░░░░░░░░░░░░░   15.65 % 
-VS Code                  2 mins              ░░░░░░░░░░░░░░░░░░░░░░░░░   00.40 % 
+🔥 Editors:
+Zed                      6 hrs 34 mins       ███████████████░░░░░░░░░░   59.94 %
+Opencode Cli             2 hrs 37 mins       ██████░░░░░░░░░░░░░░░░░░░   24.01 %
+OpenCode                 1 hr 42 mins        ████░░░░░░░░░░░░░░░░░░░░░   15.65 %
+VS Code                  2 mins              ░░░░░░░░░░░░░░░░░░░░░░░░░   00.40 %
 
-💻 Operating System: 
-Linux                    10 hrs 57 mins      █████████████████████████   100.00 % 
+💻 Operating System:
+Linux                    10 hrs 57 mins      █████████████████████████   100.00 %
 ```
 
-**I Mostly Code in TypeScript** 
+**I Mostly Code in TypeScript**
 
 ```text
-TypeScript               175 repos           ███████████░░░░░░░░░░░░░░   43.32 % 
-Python                   19 repos            █░░░░░░░░░░░░░░░░░░░░░░░░   04.70 % 
-Shell                    17 repos            █░░░░░░░░░░░░░░░░░░░░░░░░   04.21 % 
-PHP                      11 repos            █░░░░░░░░░░░░░░░░░░░░░░░░   02.72 % 
-Ruby                     1 repo              ░░░░░░░░░░░░░░░░░░░░░░░░░   00.25 % 
+TypeScript               175 repos           ███████████░░░░░░░░░░░░░░   43.32 %
+Python                   19 repos            █░░░░░░░░░░░░░░░░░░░░░░░░   04.70 %
+Shell                    17 repos            █░░░░░░░░░░░░░░░░░░░░░░░░   04.21 %
+PHP                      11 repos            █░░░░░░░░░░░░░░░░░░░░░░░░   02.72 %
+Ruby                     1 repo              ░░░░░░░░░░░░░░░░░░░░░░░░░   00.25 %
 ```
-
-
 
 **Timeline**
 
 ![Lines of Code chart](https://raw.githubusercontent.com/ImBIOS/ImBIOS/master/assets/bar_graph.png)
 
+Last Updated on 26/07/2026 23:39:00 UTC
 
- Last Updated on 26/07/2026 23:39:00 UTC
 <!--END_SECTION:CodingStats-->
 
 </details>
